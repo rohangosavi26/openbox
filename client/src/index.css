@@ -1,1 +1,80 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:ital,wght@0,100..900;1,100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Sora:wght@100..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:ital,wght@0,100..900;1,100..900&family=Geist:ital,wght@0,100..900;1,100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Sora:wght@100..800&display=swap');
 @import "tailwindcss";
+
+@theme {
+    --font-geist: "Geist", sans-serif;
+    --font-mono: "Geist Mono", monospace;
+    --font-inter: "Inter", sans-serif;
+    --font-outfit: "Outfit", sans-serif;
+    --font-poppins: "Poppins", sans-serif;
+    --font-sora: "Sora", sans-serif;
+
+  /* Primary brand */
+    --color-brand-50: #F3F0FF;
+    --color-brand-100: #E5E1FB;
+    --color-brand-200: #D3CDF8;
+    --color-brand-300: #B9ABF4;
+    --color-brand-400: #A599F2;
+    --color-brand-500: #7F71EA;
+    --color-brand-600: #6C5CE7;
+    --color-brand-700: #5546D4;
+    --color-brand-800: #4436B5;
+    --color-brand-900: #352B91;
+
+    /* Backgrounds */
+    --color-background: #F6F7FB;
+    --color-surface: #FFFFFF;
+    --color-surface-subtle: #F2F0FE;
+    --color-sidebar-active: #EEEBFD;
+
+    /* Text */
+    --color-heading: #1D1F3A;
+    --color-body: #4A4E6B;
+    --color-muted: #6A6F8C;
+
+    /* Borders */
+    --color-border: #E8EAF3;
+    --color-border-strong: #DCE0EC;
+
+    /* File type colors */
+    --color-file-pdf: #EF4444;
+    --color-file-document: #6C5CE7;
+    --color-file-image: #EA7B24;
+    --color-file-video: #3977E8;
+    --color-file-folder: #299B6A;
+
+    /* Status */
+    --color-success: #16A36A;
+    --color-warning: #D69A28;
+    --color-danger: #E5484D;
+    --color-info: #3977E8;
+
+    /* Shadows */
+    --shadow-card: 0 2px 12px rgba(29, 31, 58, 0.04);
+    --shadow-dropdown: 0 8px 30px rgba(29, 31, 58, 0.10);
+    --shadow-modal: 0 16px 48px rgba(29, 31, 58, 0.14);
+}
+
+/* Global styles */
+body {
+    font-family: var(--font-geist);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.15s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.18s ease-out forwards;
+}
