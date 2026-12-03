@@ -7,6 +7,10 @@ import ProtectedRoute from './components/auth/ProtectedRoute'
 import DashboardLayout from './components/layout/DashboardLayout'
 import Dashboard from './pages/Dashboard'
 import Landing from './pages/Landing'
+import { Spinner } from './components/ui/Spinner'
+import { useApp } from './context/AppContext'
+import PublicRoute from './components/auth/PublicRoute'
+
 
 const App = () => {
   return (
@@ -16,8 +20,8 @@ const App = () => {
       <Routes>
         
         <Route path='/' element={<Landing />} />
-        <Route path='/login' element={<Login mode='login'/>} />
-        <Route path='/register' element={<Login mode='register'/>} />
+        <Route path='/login' element={<PublicRoute><Login mode='login'/></PublicRoute>} />
+        <Route path='/register' element={<PublicRoute><Login mode='register'/></PublicRoute>} />
         <Route path='/s/:token' element={<SharedWithMe />}/>
 
         <Route element={<ProtectedRoute />}>

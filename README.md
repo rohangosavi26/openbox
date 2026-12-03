@@ -112,16 +112,19 @@ openbox/
    **`server/.env`**
 
    ```env
-   PORT=5000
+   PORT=3000
    DATABASE_URL=postgresql://<user>:<password>@<host>/<dbname>?sslmode=require
    JWT_SECRET=your_jwt_secret
+   ORIGINS=http://localhost:5173
    ```
 
-   **`client/.env`**
+   **`client/.env`** (optional when using the Vite development proxy)
 
    ```env
-   VITE_API_URL=http://localhost:5000
+   VITE_API_URL=http://localhost:3000
    ```
+
+   The Vite development server proxies `/api` requests to `http://localhost:3000` by default. If you use a different backend origin, set `VITE_API_URL` to that origin and restart the client dev server.
 
 
 4. **Run the app**

@@ -3,13 +3,15 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Input } from '../components/ui/Input'
 import { LockIcon, MailIcon, UserIcon } from 'lucide-react'
 import { Button } from '../components/ui/Button'
+import { useApp } from '../context/AppContext'
 
 const Login = ({mode = "login"}) => {
 
   const isRegister = mode === "register"
 
   const navigate = useNavigate()
-
+  const {login, register} = useApp()
+ 
   const [form, setForm] = useState({name: "", email: "", password: ""})
   const [isLoading, setIsLoading] = useState(false)
 
@@ -17,13 +19,18 @@ const Login = ({mode = "login"}) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    setIsLoading(true)
+    const ok = isRegister ? await register(form.name, form.email, form.password) : await login(form.email, form.password)
+    setIsLoading(false)
+    if(ok) navigate("/dashboard")
+
   }
 
   return (
     <div className='min-h-screen text-zinc-900 flex flex-col md:flex-row'>
         {/* Left Side */}
         <div className='md:w-1/2 p-8 lg:p-16 bg-linear-to-br from-brand-800 via-brand-600  to-brand-300 border-b md:border-b-0 md:border-r border-zinc-200 flex-col justify-between relative overflow-hidden hidden md:flex'>
-          <div class="absolute inset-0 bg-[url('/openbox-bg-3d-icons.png')] bg-cover bg-center bg-no-repeat pointer-events-none"></div>
+          <div className="absolute inset-0 bg-[url('/openbox-bg-3d-icons.png')] bg-cover bg-center bg-no-repeat pointer-events-none"></div>
           <div className='relative z-10 flex items-center gap-3'>
             <img src="/logo_v.png" alt="Openbox logo" className='max-h-10' />
           </div>
