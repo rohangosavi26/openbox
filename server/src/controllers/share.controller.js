@@ -1,6 +1,7 @@
 import { access } from "node:fs/promises";
 import path from "node:path";
 import { sql } from "../config/db.js";
+import { createNeonDownloadUrl, isNeonObjectKey } from "../config/objectStorage.js";
 import { storageDirectory } from "../middleware/upload.middleware.js";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -52,6 +53,10 @@ export const downloadSharedFile = async (req, res) => {
         const share = await findShare(req.params.token);
         if (!share) {
             return res.status(404).json({ error: "This share link is invalid or has expired." });
+        }
+        if (isNeonObjectKey(share.s3_key)) {
+            await sql`UPDATE share_links SET access_count = access_count + 1 WHERE id = ${share.share_id}`;
+            return res.redirect(302, await createNeonDownloadUrl(share.s3_key, share.original_name));
         }
         if (!uuidPattern.test(share.s3_key || "")) {
             return res.status(500).json({ error: "Stored file metadata is invalid." });

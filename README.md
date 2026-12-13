@@ -47,7 +47,7 @@ The current MVP includes:
 - [x] 📱 Responsive dashboard and file management
 - [ ] 💳 Paid plan checkout and connected-app integrations
 
-Uploads are stored on the server's local disk in `server/storage/` by default. For deployment, configure a persistent disk and set `FILE_STORAGE_DIR`; files are not stored in PostgreSQL or backed up automatically. Share links grant download access to anyone who has the link.
+File contents are stored in Neon Object Storage when configured; PostgreSQL stores file metadata and ownership. Local development can still use the server's disk. Share links grant download access to anyone who has the link, so share them carefully.
 
 ## 🛠️ Tech Stack
 
@@ -148,24 +148,26 @@ openbox/
 
 Openbox uses **NeonDB** (serverless PostgreSQL). Copy your connection string from the Neon dashboard into `DATABASE_URL`; the placeholder in `server/.env.example` is not a working connection string. The backend validates this setting and stops with a clear error if it is missing or malformed.
 
-File contents are saved to local disk; PostgreSQL stores file metadata and ownership. Ensure the storage directory is writable and persistent. `MAX_UPLOAD_BYTES` limits each upload, while `MAX_STORAGE_PER_USER` controls each account's storage quota (defaults to 1 GiB).
+PostgreSQL stores file metadata and ownership. Configure Neon Object Storage using the S3-compatible credentials from the Neon dashboard to store file contents. When these settings are absent, local development uses `server/storage/`; Vercel uploads require object storage and will return a clear configuration error otherwise. `MAX_UPLOAD_BYTES` limits each upload, while `MAX_STORAGE_PER_USER` controls each account's storage quota (defaults to 1 GiB).
 
 ## 🚀 Deploying on Vercel
 
 This repository contains separate `client` and `server` applications. Create two Vercel projects from the same Git repository:
 
-1. **Backend:** Set the Root Directory to `server` and let Vercel detect the Express app. Add `DATABASE_URL` (prefer Neon’s pooled connection string), a strong `JWT_SECRET`, and `ORIGINS` set to the exact production frontend origin, such as `https://your-app.vercel.app`.
+1. **Backend:** Set the Root Directory to `server` and let Vercel detect the Express app. Add `DATABASE_URL` (prefer Neon’s pooled connection string), a strong `JWT_SECRET`, and `ORIGINS` set to the exact production frontend origin, such as `https://your-app.vercel.app`. Add `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, and `NEON_STORAGE_BUCKET` using the values for your Neon Object Storage bucket.
 2. **Frontend:** Set the Root Directory to `client`, use the Vite preset, and build with `npm run build` to `dist`. In `client/vercel.json`, replace the API rewrite destination with your deployed backend URL. Keep the API rewrite before the SPA fallback so React Router routes load directly.
 3. Leave `VITE_API_URL` unset in the frontend project. The rewrite proxies `/api` through the frontend origin, which lets the browser use the session cookie without relying on cross-site cookies. Redeploy after changing Vercel environment variables.
 
-Uploads currently use the backend’s local filesystem (`server/storage`). Vercel function storage is not persistent, so move uploads to object storage such as Vercel Blob or S3-compatible storage before relying on file uploads in production.
+The bucket must allow browser `POST` uploads and `GET` downloads from the frontend origin in its CORS settings. Uploads go directly from the browser to Neon Object Storage using short-lived signed forms; the backend verifies the uploaded object and records its metadata in PostgreSQL. Never add storage credentials to the frontend project or expose them in `VITE_*` variables.
 
 ## 🔌 Core API
 
 Authenticated endpoints use the login cookie:
 
 - `GET /api/drive/folders?parentId=<uuid>` and `POST /api/drive/folders`
-- `GET /api/drive/files?folderId=<uuid>` and `POST /api/drive/files` (`multipart/form-data`, field `file`)
+- `GET /api/drive/files?folderId=<uuid>`
+- `POST /api/drive/files/upload-session` and `POST /api/drive/files/complete` for direct object-storage uploads
+- `POST /api/drive/files` (`multipart/form-data`, field `file`) for local development uploads
 - `GET /api/drive/files/:id/download`
 - `DELETE /api/drive/files/:id` (move to trash)
 - `GET /api/drive/files/trash`, `POST /api/drive/files/:id/restore`

@@ -3,6 +3,8 @@ import { protect } from "../middleware/auth.middleware.js";
 import { receiveUpload } from "../middleware/upload.middleware.js";
 import {
     createShareLink,
+    createUploadSession,
+    completeUpload,
     downloadFile,
     getFiles,
     getRecentFiles,
@@ -40,6 +42,8 @@ driveRouter.get("/files/trash", getTrash);
 driveRouter.get("/files/recent", getRecentFiles);
 driveRouter.get("/files/shared", getSharedFiles);
 driveRouter.get("/files", getFiles);
+driveRouter.post("/files/upload-session", createUploadSession);
+driveRouter.post("/files/complete", completeUpload);
 driveRouter.post("/files", receiveUpload, uploadFile);
 driveRouter.get("/files/:id/download", downloadFile);
 driveRouter.delete("/files/:id/permanent", permanentlyDeleteFile);

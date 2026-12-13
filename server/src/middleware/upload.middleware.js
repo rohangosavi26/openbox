@@ -28,6 +28,12 @@ const upload = multer({
 });
 
 export const receiveUpload = (req, res, next) => {
+    if (process.env.VERCEL === "1") {
+        return res.status(503).json({
+            error: "Direct-to-object-storage uploads are required in production.",
+        });
+    }
+
     upload.single("file")(req, res, (error) => {
         if (!error) {
             return next();
