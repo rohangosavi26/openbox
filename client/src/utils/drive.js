@@ -33,7 +33,7 @@ export const fetchFileBlob = async (endpoint) => {
     return data;
   }
 
-  const { url } = await data.json();
+  const { url } = JSON.parse(await data.text());
   if (typeof url !== "string" || !url) {
     throw new Error("The file download URL is invalid.");
   }
