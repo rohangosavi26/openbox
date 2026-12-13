@@ -13,7 +13,11 @@ export const protect = async(req, res, next) => {
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET)
-        const [user] = await sql`SELECT id, name, email, storage_used, storage_limit, created_at, updated_at FROM users WHERE id = ${decoded.id}`
+        const [user] = await sql`
+            SELECT id, name, email, storage_used, storage_limit, workspace_name, language,
+                   plan_name, notification_preferences, created_at, updated_at
+            FROM users WHERE id = ${decoded.id}
+        `
 
         if(!user) {
             return res.status(401).json({
