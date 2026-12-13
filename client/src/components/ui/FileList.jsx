@@ -7,6 +7,7 @@ import {
   FileText,
   FileVideo,
   Link2,
+  Pencil,
   RotateCcw,
   Share2,
   Trash2,
@@ -73,8 +74,9 @@ const FileList = ({
   onTrash,
   onRestore,
   onDelete,
+  onRename,
 }) => {
-  const hasActions = [onDownload, onShare, onCopyLink, onRevokeShare, onTrash, onRestore, onDelete]
+  const hasActions = [onDownload, onShare, onCopyLink, onRevokeShare, onTrash, onRestore, onDelete, onRename]
     .some(Boolean);
 
   if (loading) {
@@ -106,6 +108,7 @@ const FileList = ({
               {hasActions && (
                 <div className="flex flex-wrap gap-1">
                   {onDownload && <ActionButton label="Download" icon={Download} onClick={() => onDownload(file)} />}
+                  {onRename && <ActionButton label="Rename" icon={Pencil} onClick={() => onRename(file)} />}
                   {onShare && <ActionButton label="Share" icon={Share2} onClick={() => onShare(file)} />}
                   {onCopyLink && file.share_token && <ActionButton label="Copy link" icon={Link2} onClick={() => onCopyLink(file)} />}
                   {onRevokeShare && file.share_token && <ActionButton label="Revoke link" icon={X} onClick={() => onRevokeShare(file)} danger />}
@@ -153,6 +156,7 @@ const FileList = ({
                     <td className="whitespace-nowrap px-3 py-2">
                       <div className="flex items-center gap-1">
                         {onDownload && <ActionButton label="Download" icon={Download} onClick={() => onDownload(file)} />}
+                        {onRename && <ActionButton label="Rename" icon={Pencil} onClick={() => onRename(file)} />}
                         {onShare && <ActionButton label="Share" icon={Share2} onClick={() => onShare(file)} />}
                         {onCopyLink && file.share_token && <ActionButton label="Copy link" icon={Link2} onClick={() => onCopyLink(file)} />}
                         {onRevokeShare && file.share_token && <ActionButton label="Revoke link" icon={X} onClick={() => onRevokeShare(file)} danger />}

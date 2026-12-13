@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { access, unlink } from "node:fs/promises";
+import { access } from "node:fs/promises";
 import path from "node:path";
 import { sql } from "../config/db.js";
 import {
@@ -11,6 +11,7 @@ import {
     isNeonStorageConfigured,
 } from "../config/objectStorage.js";
 import { storageDirectory } from "../middleware/upload.middleware.js";
+import { removeStoredFile } from "../utils/storedFile.js";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -44,25 +45,6 @@ export const getDriveSummary = async (req, res) => {
     } catch (error) {
         logFailure("load storage summary", error);
         return res.status(500).json({ error: "Unable to load storage summary." });
-    }
-};
-
-const removeStoredFile = async (storedName) => {
-    if (isNeonObjectKey(storedName)) {
-        await deleteNeonObject(storedName);
-        return;
-    }
-
-    if (!uuidPattern.test(storedName || "")) {
-        throw new Error("Stored file key is invalid.");
-    }
-
-    try {
-        await unlink(path.join(storageDirectory, storedName));
-    } catch (error) {
-        if (error.code !== "ENOENT") {
-            throw error;
-        }
     }
 };
 
@@ -472,6 +454,39 @@ export const downloadFile = async (req, res) => {
     } catch (error) {
         logFailure("download file", error);
         return res.status(500).json({ error: "Unable to download the file." });
+    }
+};
+
+export const renameFile = async (req, res) => {
+    try {
+        if (!isUuid(req.params.id)) {
+            return res.status(400).json({ error: "The file id is invalid." });
+        }
+
+        const name = String(req.body.name || "").trim();
+        if (
+            !name ||
+            name.length > 255 ||
+            /[\\/\u0000-\u001f\u007f]/.test(name)
+        ) {
+            return res.status(400).json({ error: "File name must be between 1 and 255 characters." });
+        }
+
+        const [file] = await sql`
+            UPDATE files
+            SET name = ${name}, original_name = ${name}, updated_at = NOW()
+            WHERE id = ${req.params.id}
+              AND owner_id = ${req.user.id}
+              AND is_trashed = FALSE
+            RETURNING id, name, original_name, mime_type, size, folder_id, created_at, updated_at
+        `;
+        if (!file) {
+            return res.status(404).json({ error: "File not found." });
+        }
+        return res.status(200).json({ file });
+    } catch (error) {
+        logFailure("rename file", error);
+        return res.status(500).json({ error: "Unable to rename file." });
     }
 };
 

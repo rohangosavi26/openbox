@@ -23,8 +23,9 @@ import FolderCard from '../components/ui/FolderCard'
 import { Dropdown, DropdownItem } from '../components/ui/Dropdown'
 import RecentFiles from '../components/ui/RecentFiles'
 import NewFolderModal from '../components/ui/NewFolderModal'
+import RenameItemModal from '../components/ui/RenameItemModal'
 import UploadButton from '../components/ui/UploadButton'
-import { formatBytes, formatDate } from '../utils/drive'
+import { downloadFile as downloadStoredFile, formatBytes, formatDate } from '../utils/drive'
 import FilePreviewModal from '../components/ui/FilePreviewModal'
 
 const fileTypes = [
@@ -62,6 +63,8 @@ const Dashboard = () => {
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false)
   const [isCreatingFolder, setIsCreatingFolder] = useState(false)
   const [previewFile, setPreviewFile] = useState(null)
+  const [renameTarget, setRenameTarget] = useState(null)
+  const [isRenaming, setIsRenaming] = useState(false)
 
   const loadDashboard = useCallback(async () => {
     setIsLoading(true)
@@ -107,6 +110,45 @@ const Dashboard = () => {
       return false
     } finally {
       setIsCreatingFolder(false)
+    }
+  }
+
+  const handleDownloadFolder = async (folder) => {
+    try {
+      await downloadStoredFile(`/api/drive/folders/${folder.id}/download`, `${folder.name}.zip`)
+      toast.success('Folder downloaded as ZIP.')
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Unable to download the folder.')
+    }
+  }
+
+  const handleRenameFolder = async (name) => {
+    if (!renameTarget) return false
+    setIsRenaming(true)
+    try {
+      await api.patch(`/api/drive/folders/${renameTarget.id}`, { name })
+      toast.success('Folder renamed.')
+      setRenameTarget(null)
+      await loadDashboard()
+      return true
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Unable to rename the folder.')
+      return false
+    } finally {
+      setIsRenaming(false)
+    }
+  }
+
+  const handleDeleteFolder = async (folder) => {
+    if (!window.confirm(`Permanently delete "${folder.name}" and everything inside it? This cannot be undone.`)) {
+      return
+    }
+    try {
+      await api.delete(`/api/drive/folders/${folder.id}`)
+      toast.success('Folder and its contents permanently deleted.')
+      await loadDashboard()
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Unable to delete the folder.')
     }
   }
 
@@ -186,6 +228,9 @@ const Dashboard = () => {
               className='text-brand-500'
               fillColor='#E5E1FB'
               onClick={() => navigate(`/dashboard/${folder.id}`)}
+              onDownload={() => handleDownloadFolder(folder)}
+              onRename={() => setRenameTarget({ id: folder.id, name: folder.name, type: 'folder' })}
+              onDelete={() => handleDeleteFolder(folder)}
             />
           ))}
         </div>
@@ -223,6 +268,15 @@ const Dashboard = () => {
       />
 
       <FilePreviewModal file={previewFile} onClose={() => setPreviewFile(null)} />
+      {renameTarget && (
+        <RenameItemModal
+          key={renameTarget.id}
+          item={renameTarget}
+          onClose={() => setRenameTarget(null)}
+          onSave={handleRenameFolder}
+          loading={isRenaming}
+        />
+      )}
       <NewFolderModal
         isOpen={isFolderModalOpen}
         onClose={() => setIsFolderModalOpen(false)}

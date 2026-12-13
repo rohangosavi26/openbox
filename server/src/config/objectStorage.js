@@ -1,9 +1,11 @@
 import {
   DeleteObjectCommand,
+  DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import { Readable } from "node:stream";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import "./env.js";
@@ -80,9 +82,40 @@ export const headNeonObject = async (key) => {
   return getS3Client().send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
 };
 
+export const getNeonObjectStream = (key) =>
+  Readable.from((async function* streamObject() {
+    const { bucket } = getStorageConfig();
+    const { Body } = await getS3Client().send(
+      new GetObjectCommand({ Bucket: bucket, Key: key }),
+    );
+    if (!Body) {
+      throw new Error("The stored object has no readable body.");
+    }
+    for await (const chunk of Body) {
+      yield chunk;
+    }
+  })());
+
 export const deleteNeonObject = async (key) => {
   const { bucket } = getStorageConfig();
   await getS3Client().send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+};
+
+export const deleteNeonObjects = async (keys) => {
+  if (!keys.length) return;
+  const { bucket } = getStorageConfig();
+  for (let index = 0; index < keys.length; index += 1000) {
+    const chunk = keys.slice(index, index + 1000);
+    const { Errors: errors } = await getS3Client().send(
+      new DeleteObjectsCommand({
+        Bucket: bucket,
+        Delete: { Objects: chunk.map((Key) => ({ Key })), Quiet: true },
+      }),
+    );
+    if (errors?.length) {
+      throw new Error(`Neon Object Storage failed to delete ${errors.length} object(s).`);
+    }
+  }
 };
 
 export const createNeonDownloadUrl = async (key, filename) => {
