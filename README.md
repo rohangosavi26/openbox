@@ -362,11 +362,15 @@ Authenticated endpoints use the login cookie.
 |---|---|---|
 | GET | `/api/drive/folders?parentId=<uuid>` | Get folders |
 | POST | `/api/drive/folders` | Create a folder |
+| PATCH | `/api/drive/folders/:id` | Rename a folder |
+| GET | `/api/drive/folders/:id/download` | Download a folder and its visible contents as ZIP |
+| DELETE | `/api/drive/folders/:id` | Permanently delete a folder and all nested contents |
 | GET | `/api/drive/files?folderId=<uuid>` | Get files |
 | POST | `/api/drive/files/upload-session` | Create upload session |
 | POST | `/api/drive/files/complete` | Complete object storage upload |
 | POST | `/api/drive/files` | Upload a file locally |
 | GET | `/api/drive/files/:id/download` | Download a file |
+| PATCH | `/api/drive/files/:id` | Rename a file |
 | DELETE | `/api/drive/files/:id` | Move file to trash |
 | GET | `/api/drive/files/trash` | Get trashed files |
 | POST | `/api/drive/files/:id/restore` | Restore a file |
