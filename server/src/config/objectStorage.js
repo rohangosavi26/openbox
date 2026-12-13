@@ -13,7 +13,7 @@ const requiredVariables = [
   "AWS_SECRET_ACCESS_KEY",
   "AWS_ENDPOINT_URL_S3",
   "AWS_REGION",
-  "NEON_STORAGE_BUCKET",
+  "AWS_S3_BUCKET",
 ];
 
 const uuidPattern = "[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
@@ -33,7 +33,7 @@ const getStorageConfig = () => {
   }
 
   return {
-    bucket: process.env.NEON_STORAGE_BUCKET.trim(),
+    bucket: process.env.AWS_S3_BUCKET.trim(),
     endpoint: process.env.AWS_ENDPOINT_URL_S3.trim(),
     region: process.env.AWS_REGION.trim(),
   };
