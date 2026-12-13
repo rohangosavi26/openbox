@@ -1,7 +1,7 @@
 import { Spinner } from "./Spinner";
 export function Button({children, variant = "primary", size = "md", isLoading = false, disabled = false, className = "", type = "button", onClick, icon: Icon, ...props}) {
 
-    const defaultStyle = "inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-[0.98]"
+    const defaultStyle = "inline-flex min-w-0 max-w-full items-center justify-center font-medium rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-[0.98]"
     const variants = {
         primary: "bg-brand-600 hover:bg-brand-700 text-white focus:ring-brand-500",
         secondary: "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 focus:ring-slate-400",
@@ -22,7 +22,7 @@ export function Button({children, variant = "primary", size = "md", isLoading = 
             className={`${defaultStyle} ${variants[variant]} ${sizes[size]} ${className}`}
             {...props}
         >
-            {isLoading ? <Spinner size="sm" className="text-current" /> : Icon ? <Icon className="size-4 shrink-0" /> : null}
+            {isLoading ? <Spinner size="sm" className="shrink-0 text-current" /> : Icon ? <Icon className="size-4 shrink-0" /> : null}
             {children}
         </button>
     );

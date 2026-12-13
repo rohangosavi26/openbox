@@ -47,7 +47,7 @@ const Login = ({mode = "login"}) => {
 
         {/* Right Side */}
 
-        <div className='w-full md:w-1/2 p-10 md:p-12 lg:p-16 flex items-center justify-center bg-white md:min-h-screen min-h-dvh'>
+        <div className='w-full md:w-1/2 p-6 sm:p-8 md:p-12 lg:p-16 flex items-center justify-center bg-white md:min-h-screen min-h-dvh'>
 
           <div className='w-full max-w-md space-y-6 animate-fade-in'>
 

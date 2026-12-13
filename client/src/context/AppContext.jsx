@@ -20,6 +20,10 @@ export const AppProvider = ({ children }) => {
 
         } catch (error) {
             setUser(null)
+            if (error.response?.status !== 401) {
+                console.error("Unable to restore the current session:", error)
+                toast.error("Unable to verify your session.")
+            }
             return null;
         }finally {
             setIsLoading(false)
@@ -56,7 +60,7 @@ export const AppProvider = ({ children }) => {
             setUser(null)
             toast.success("Logged out !")
         } catch (error) {
-            toast.error("Logout error !")
+            toast.error(error.response?.data?.error || "Logout error !")
         }
     }
 
@@ -67,6 +71,7 @@ export const AppProvider = ({ children }) => {
         register,
         logout,
         isLoading,
+        refreshUser: getMe,
         isAuthenticated: !!user,
         
     }

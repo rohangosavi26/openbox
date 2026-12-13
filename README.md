@@ -15,10 +15,10 @@
   <img src="https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white" alt="Node.js" />
   <img src="https://img.shields.io/badge/license-MIT-green" alt="License" />
   <img src="https://img.shields.io/badge/storage-1GB%20free-blue" alt="Storage" />
-  <img src="https://img.shields.io/badge/status-under%20development-orange" alt="Status" />
+  <img src="https://img.shields.io/badge/status-MVP-green" alt="Status" />
 </p>
 
-> 🚧 **Project Status:** Openbox is currently under active development. Features, APIs, and the database schema may change, and some parts described below are not implemented yet.
+> **Project Status:** Core storage, account settings, and support request features are implemented. Paid billing and connected-app integrations are not configured.
 
 ---
 
@@ -32,16 +32,22 @@ Because Openbox is open source, every user gets **1 GB of free storage** during 
 
 ## ✨ Features
 
-Openbox is a work in progress. Here is where things stand:
+The current MVP includes:
 
-- [ ] 🔐 User authentication (signup / login)
-- [ ] 📤 File upload and download
-- [ ] 📁 Folder creation and organization
-- [ ] 🔗 File sharing
-- [ ] 🗑️ Delete and manage files
-- [ ] 🔍 Search through your files
-- [ ] 💾 1 GB storage per user
-- [ ] 📱 Responsive UI
+- [x] 🔐 User registration, login, and logout
+- [x] 📤 File upload and download (100 MB per upload by default)
+- [x] 👁️ In-app previews for images, PDFs, text, audio, and video
+- [x] 📁 Nested folders and folder navigation
+- [x] 🔗 Public, revocable download links for files
+- [x] 🗑️ Trash, restore, and permanent file deletion
+- [x] 🔍 Search by file and folder name
+- [x] 💾 Per-user storage quota (1 GB by default)
+- [x] ⚙️ Profile, password, and notification settings
+- [x] 🆘 Searchable help articles and saved support requests
+- [x] 📱 Responsive dashboard and file management
+- [ ] 💳 Paid plan checkout and connected-app integrations
+
+Uploads are stored on the server's local disk in `server/storage/` by default. For deployment, configure a persistent disk and set `FILE_STORAGE_DIR`; files are not stored in PostgreSQL or backed up automatically. Share links grant download access to anyone who has the link.
 
 ## 🛠️ Tech Stack
 
@@ -93,21 +99,16 @@ openbox/
 
 3. **Set up environment variables**
 
-   Both `client/` and `server/` include a `.env.local` file. Copy it to `.env` in each folder and fill in your own values:
+   From the repository root, copy the example environment files:
 
    ```bash
-   # Backend
-   cd server
-   cp .env.local .env
-
-   # Frontend
-   cd ../client
-   cp .env.local .env
+   cp server/.env.example server/.env
+   cp client/.env.example client/.env
    ```
 
-   On Windows (Command Prompt), use `copy .env.local .env` instead of `cp`.
+   On Windows PowerShell, use `Copy-Item server/.env.example server/.env` and `Copy-Item client/.env.example client/.env`.
 
-   Then edit each `.env` file:
+   Then edit each `.env` file. The backend loads `server/.env.local` first, then `server/.env`, regardless of the directory used to start it. Variables already set in the process environment take precedence.
 
    **`server/.env`**
 
@@ -117,6 +118,8 @@ openbox/
    JWT_SECRET=your_jwt_secret
    ORIGINS=http://localhost:5173
    ```
+
+   `MAX_STORAGE_PER_USER`, `MAX_UPLOAD_BYTES`, and `FILE_STORAGE_DIR` are also available in `server/.env.example`; adjust them as needed.
 
    **`client/.env`** (optional when using the Vite development proxy)
 
@@ -141,9 +144,28 @@ openbox/
 
 5. Open `http://localhost:5173` in your browser.
 
-## 🗄️ Database
+## 🗄️ Database and file storage
 
-Openbox uses **NeonDB** (serverless PostgreSQL). Copy your connection string from the Neon dashboard into `DATABASE_URL`.
+Openbox uses **NeonDB** (serverless PostgreSQL). Copy your connection string from the Neon dashboard into `DATABASE_URL`; the placeholder in `server/.env.example` is not a working connection string. The backend validates this setting and stops with a clear error if it is missing or malformed.
+
+File contents are saved to local disk; PostgreSQL stores file metadata and ownership. Ensure the storage directory is writable and persistent. `MAX_UPLOAD_BYTES` limits each upload, while `MAX_STORAGE_PER_USER` controls each account's storage quota (defaults to 1 GiB).
+
+## 🔌 Core API
+
+Authenticated endpoints use the login cookie:
+
+- `GET /api/drive/folders?parentId=<uuid>` and `POST /api/drive/folders`
+- `GET /api/drive/files?folderId=<uuid>` and `POST /api/drive/files` (`multipart/form-data`, field `file`)
+- `GET /api/drive/files/:id/download`
+- `DELETE /api/drive/files/:id` (move to trash)
+- `GET /api/drive/files/trash`, `POST /api/drive/files/:id/restore`
+- `DELETE /api/drive/files/:id/permanent`
+- `POST /api/drive/files/:id/share` and `DELETE /api/drive/files/:id/share`
+- `GET /api/drive/search?q=<text>`
+- `GET /api/settings`, `PUT /api/settings/profile`, `PUT /api/settings/notifications`, `POST /api/settings/password`
+- `GET /api/support/requests`, `POST /api/support/requests`, `GET /api/support/status`
+
+Public share pages use `/s/:token` and can download from `/api/shares/:token/download`.
 
 ## 📸 Screenshots
 

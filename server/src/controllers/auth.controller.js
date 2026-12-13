@@ -26,7 +26,8 @@ export const registerUser = async(req, res) => {
         const storageLimit = Number(process.env.MAX_STORAGE_PER_USER || 1073741824);
 
         const [user] = await sql`INSERT INTO users(name, email, password, storage_limit) VALUES(${name.trim()}, ${filteredEmail}, ${hashedPassword}, ${storageLimit})
-            RETURNING id, name, email, storage_used, created_at, updated_at`
+            RETURNING id, name, email, storage_used, storage_limit, workspace_name, language,
+                      plan_name, notification_preferences, created_at, updated_at`
 
         return createAuthSession(res, user.id, 201, {user})
 
@@ -49,7 +50,11 @@ export const loginUser = async(req, res) => {
 
         const filteredEmail = email.toLowerCase().trim();
 
-        const [user] = await sql`SELECT id, name, email, password, storage_used, storage_limit, created_at, updated_at FROM users WHERE email = ${filteredEmail}`
+        const [user] = await sql`
+            SELECT id, name, email, password, storage_used, storage_limit, workspace_name, language,
+                   plan_name, notification_preferences, created_at, updated_at
+            FROM users WHERE email = ${filteredEmail}
+        `
 
         if(!user) {
             return res.status(401).json({
