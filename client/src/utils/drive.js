@@ -27,9 +27,27 @@ export const formatDate = (value) => {
   }).format(date);
 };
 
-export const downloadFile = async (endpoint, filename) => {
+export const fetchFileBlob = async (endpoint) => {
   const { data } = await api.get(endpoint, { responseType: "blob" });
-  const url = URL.createObjectURL(data);
+  if (!data.type.startsWith("application/vnd.openbox.download+json")) {
+    return data;
+  }
+
+  const { url } = await data.json();
+  if (typeof url !== "string" || !url) {
+    throw new Error("The file download URL is invalid.");
+  }
+
+  const response = await fetch(url, { credentials: "omit" });
+  if (!response.ok) {
+    throw new Error("Unable to fetch the stored file.");
+  }
+  return response.blob();
+};
+
+export const downloadFile = async (endpoint, filename) => {
+  const blob = await fetchFileBlob(endpoint);
+  const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = filename || "download";

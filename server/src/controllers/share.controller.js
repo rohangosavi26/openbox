@@ -56,7 +56,11 @@ export const downloadSharedFile = async (req, res) => {
         }
         if (isNeonObjectKey(share.s3_key)) {
             await sql`UPDATE share_links SET access_count = access_count + 1 WHERE id = ${share.share_id}`;
-            return res.redirect(302, await createNeonDownloadUrl(share.s3_key, share.original_name));
+            const url = await createNeonDownloadUrl(share.s3_key, share.original_name);
+            return res
+                .status(200)
+                .type("application/vnd.openbox.download+json")
+                .send(JSON.stringify({ url }));
         }
         if (!uuidPattern.test(share.s3_key || "")) {
             return res.status(500).json({ error: "Stored file metadata is invalid." });
