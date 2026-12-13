@@ -154,7 +154,7 @@ PostgreSQL stores file metadata and ownership. Configure Neon Object Storage usi
 
 This repository contains separate `client` and `server` applications. Create two Vercel projects from the same Git repository:
 
-1. **Backend:** Set the Root Directory to `server` and let Vercel detect the Express app. Add `DATABASE_URL` (prefer Neon’s pooled connection string), a strong `JWT_SECRET`, and `ORIGINS` set to the exact production frontend origin, such as `https://your-app.vercel.app`. Add `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, and `NEON_STORAGE_BUCKET` using the values for your Neon Object Storage bucket.
+1. **Backend:** Set the Root Directory to `server` and let Vercel detect the Express app. Add `DATABASE_URL` (prefer Neon’s pooled connection string), a strong `JWT_SECRET`, and `ORIGINS` set to the exact production frontend origin, such as `https://your-app.vercel.app`. Add `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, and `AWS_S3_BUCKET` using the values for your Neon Object Storage bucket.
 2. **Frontend:** Set the Root Directory to `client`, use the Vite preset, and build with `npm run build` to `dist`. In `client/vercel.json`, replace the API rewrite destination with your deployed backend URL. Keep the API rewrite before the SPA fallback so React Router routes load directly.
 3. Leave `VITE_API_URL` unset in the frontend project. The rewrite proxies `/api` through the frontend origin, which lets the browser use the session cookie without relying on cross-site cookies. Redeploy after changing Vercel environment variables.
 
