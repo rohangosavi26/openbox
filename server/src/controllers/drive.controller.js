@@ -1,12 +1,21 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { access, unlink } from "node:fs/promises";
 import path from "node:path";
 import { sql } from "../config/db.js";
+import {
+    createNeonDownloadUrl,
+    createNeonUploadForm,
+    deleteNeonObject,
+    headNeonObject,
+    isNeonObjectKey,
+    isNeonStorageConfigured,
+} from "../config/objectStorage.js";
 import { storageDirectory } from "../middleware/upload.middleware.js";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const isUuid = (value) => typeof value === "string" && uuidPattern.test(value);
+const maxUploadBytes = Number(process.env.MAX_UPLOAD_BYTES || 100 * 1024 * 1024);
 
 const logFailure = (action, error) => {
     console.error(`Failed to ${action}:`, error);
@@ -39,6 +48,11 @@ export const getDriveSummary = async (req, res) => {
 };
 
 const removeStoredFile = async (storedName) => {
+    if (isNeonObjectKey(storedName)) {
+        await deleteNeonObject(storedName);
+        return;
+    }
+
     if (!uuidPattern.test(storedName || "")) {
         throw new Error("Stored file key is invalid.");
     }
@@ -53,6 +67,10 @@ const removeStoredFile = async (storedName) => {
 };
 
 const sendDownload = async (res, file) => {
+    if (isNeonObjectKey(file.s3_key)) {
+        return res.redirect(302, await createNeonDownloadUrl(file.s3_key, file.original_name));
+    }
+
     if (!uuidPattern.test(file.s3_key || "")) {
         return res.status(500).json({ error: "Stored file metadata is invalid." });
     }
@@ -68,6 +86,148 @@ const sendDownload = async (res, file) => {
     }
 
     return res.download(storedPath, file.original_name);
+};
+
+export const createUploadSession = async (req, res) => {
+    if (!isNeonStorageConfigured()) {
+        if (process.env.VERCEL === "1") {
+            return res.status(503).json({
+                error: "Neon Object Storage is not configured for production uploads.",
+            });
+        }
+        return res.status(200).json({ mode: "local" });
+    }
+
+    try {
+        const name = String(req.body.name || "")
+            .split(/[\\/]/)
+            .pop()
+            .replace(/[\u0000-\u001f]/g, "")
+            .trim()
+            .slice(0, 255);
+        const mimeType = String(req.body.mimeType || "application/octet-stream").slice(0, 128);
+        const size = Number(req.body.size);
+        const folderId = req.body.folderId || null;
+
+        if (!name || !Number.isSafeInteger(size) || size < 0) {
+            return res.status(400).json({ error: "The file name or size is invalid." });
+        }
+        if (!Number.isFinite(maxUploadBytes) || maxUploadBytes <= 0 || size > maxUploadBytes) {
+            return res.status(413).json({ error: "The file exceeds the upload size limit." });
+        }
+        if (folderId && !isUuid(folderId)) {
+            return res.status(400).json({ error: "The destination folder id is invalid." });
+        }
+
+        if (folderId) {
+            const [folder] = await sql`
+                SELECT id FROM folders
+                WHERE id = ${folderId} AND owner_id = ${req.user.id} AND is_trashed = FALSE
+            `;
+            if (!folder) {
+                return res.status(404).json({ error: "Destination folder not found." });
+            }
+        }
+
+        const [user] = await sql`
+            SELECT storage_used, storage_limit FROM users WHERE id = ${req.user.id}
+        `;
+        if (!user || Number(user.storage_used) + size > Number(user.storage_limit)) {
+            return res.status(413).json({ error: "This upload exceeds your available storage." });
+        }
+
+        const key = `${req.user.id}/${randomUUID()}`;
+        const form = await createNeonUploadForm({
+            key,
+            contentType: mimeType,
+            maxBytes: size + 64 * 1024,
+        });
+        return res.status(200).json({ mode: "object", key, name, mimeType, size, form });
+    } catch (error) {
+        logFailure("create upload session", error);
+        return res.status(500).json({ error: "Unable to prepare the file upload." });
+    }
+};
+
+export const completeUpload = async (req, res) => {
+    const { key, name, mimeType, folderId = null } = req.body;
+    const size = Number(req.body.size);
+
+    if (
+        !isNeonObjectKey(key) ||
+        !key.toLowerCase().startsWith(`${req.user.id.toLowerCase()}/`) ||
+        !Number.isSafeInteger(size) ||
+        size < 0
+    ) {
+        return res.status(400).json({ error: "The uploaded file details are invalid." });
+    }
+
+    const originalName = String(name || "")
+        .split(/[\\/]/)
+        .pop()
+        .replace(/[\u0000-\u001f]/g, "")
+        .trim()
+        .slice(0, 255);
+    const contentType = String(mimeType || "application/octet-stream").slice(0, 128);
+    if (!originalName) {
+        return res.status(400).json({ error: "The uploaded file needs a name." });
+    }
+    if (folderId && !isUuid(folderId)) {
+        return res.status(400).json({ error: "The destination folder id is invalid." });
+    }
+    if (!Number.isFinite(maxUploadBytes) || maxUploadBytes <= 0 || size > maxUploadBytes) {
+        return res.status(413).json({ error: "The file exceeds the upload size limit." });
+    }
+
+    try {
+        const [existingFile] = await sql`
+            SELECT id, name, original_name, mime_type, size, folder_id, created_at, updated_at
+            FROM files WHERE s3_key = ${key} AND owner_id = ${req.user.id}
+        `;
+        if (existingFile) {
+            return res.status(200).json({ file: existingFile });
+        }
+
+        if (folderId) {
+            const [folder] = await sql`
+                SELECT id FROM folders
+                WHERE id = ${folderId} AND owner_id = ${req.user.id} AND is_trashed = FALSE
+            `;
+            if (!folder) {
+                await deleteNeonObject(key);
+                return res.status(404).json({ error: "Destination folder not found." });
+            }
+        }
+
+        const object = await headNeonObject(key);
+        if (Number(object.ContentLength) !== size || object.ContentType !== contentType) {
+            await deleteNeonObject(key);
+            return res.status(400).json({ error: "The uploaded file does not match its upload details." });
+        }
+
+        const [file] = await sql`
+            WITH available_quota AS (
+                UPDATE users
+                SET storage_used = storage_used + ${size}, updated_at = NOW()
+                WHERE id = ${req.user.id}
+                  AND storage_used + ${size} <= storage_limit
+                RETURNING id
+            )
+            INSERT INTO files (name, original_name, mime_type, size, s3_key, folder_id, owner_id)
+            SELECT ${originalName}, ${originalName}, ${contentType}, ${size}, ${key}, ${folderId}::uuid, id
+            FROM available_quota
+            RETURNING id, name, original_name, mime_type, size, folder_id, created_at, updated_at
+        `;
+        if (!file) {
+            await deleteNeonObject(key);
+            return res.status(413).json({ error: "This upload exceeds your available storage." });
+        }
+
+        return res.status(201).json({ file });
+    } catch (error) {
+        logFailure("complete uploaded file", error);
+        return res.status(500).json({ error: "Unable to save the uploaded file." });
+    }
 };
 
 export const getFiles = async (req, res) => {

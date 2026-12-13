@@ -14,13 +14,39 @@ const UploadButton = ({ folderId = null, onUploaded, className = "" }) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    const formData = new FormData();
-    formData.append("file", file);
-    if (folderId) formData.append("folderId", folderId);
-
     setIsUploading(true);
     try {
-      await api.post("/api/drive/files", formData);
+      const { data: session } = await api.post("/api/drive/files/upload-session", {
+        name: file.name,
+        mimeType: file.type || "application/octet-stream",
+        size: file.size,
+        folderId,
+      });
+
+      if (session.mode === "object") {
+        const formData = new FormData();
+        Object.entries(session.form.fields).forEach(([key, value]) => formData.append(key, value));
+        formData.append("file", file);
+
+        const response = await fetch(session.form.url, { method: "POST", body: formData });
+        if (!response.ok) {
+          throw new Error("The file could not be uploaded to object storage.");
+        }
+
+        await api.post("/api/drive/files/complete", {
+          key: session.key,
+          name: session.name,
+          mimeType: session.mimeType,
+          size: session.size,
+          folderId,
+        });
+      } else {
+        const formData = new FormData();
+        formData.append("file", file);
+        if (folderId) formData.append("folderId", folderId);
+        await api.post("/api/drive/files", formData);
+      }
+
       toast.success("File uploaded.");
       await refreshUser();
       await onUploaded?.();
