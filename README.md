@@ -1,5 +1,5 @@
-<p align="center">
-  <img src="./assets/openbox_banner.png" alt="Openbox Banner" width="80%" />
+ <p align="center">
+  <img src="./assets/openbox_banner.png" alt="Openbox Banner" width="100%" />
 </p>
 
 <h1 align="center">Openbox - Cloud Storage Platform</h1>
@@ -18,17 +18,35 @@
   <img src="https://img.shields.io/badge/status-MVP-green" alt="Status" />
 </p>
 
-> **Project Status:** Core storage, account settings, and support request features are implemented. Paid billing and connected-app integrations are not configured.
+---
+
+<h2 align="center">🌐 Openbox Preview</h2>
+
+<p align="center">
+  <img src="./assets/landing-image.png" alt="Openbox Landing Page Preview" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://openboxio.vercel.app/">Visit Openbox</a>
+</p>
 
 ---
 
+> **Project Status:** Core storage, account settings, and support request features are implemented. Paid billing and connected-app integrations are not configured.
+
 ## 📖 About
 
-**Openbox** is a full-stack, open-source cloud storage platform built with the **PERN stack** (PostgreSQL, Express, React, Node.js) and hosted on **NeonDB**, a serverless Postgres database. It lets users securely store, manage, and share files through a clean web interface.
+**Openbox** is a full-stack, open-source cloud storage platform built using the **PERN stack** (PostgreSQL, Express, React, Node.js).
+
+Powered by **NeonDB**, a serverless PostgreSQL platform, Openbox provides users with a simple and intuitive way to securely store, manage, organize, and share their files through a modern web interface.
+
+The goal is to make cloud storage accessible, straightforward, and developer-friendly.
 
 ## 💾 Storage
 
-Because Openbox is open source, every user gets **1 GB of free storage** during the initial years of the project. Storage plans may change in the future as the platform grows.
+Openbox currently provides **1 GB of free storage per user** during the initial years of the project.
+
+Storage limits and plans may evolve in the future as the platform grows.
 
 ## ✨ Features
 
@@ -45,174 +63,424 @@ The current MVP includes:
 - [x] ⚙️ Profile, password, and notification settings
 - [x] 🆘 Searchable help articles and saved support requests
 - [x] 📱 Responsive dashboard and file management
-- [ ] 💳 Paid plan checkout and connected-app integrations
+- [ ] 💳 Paid plan checkout
+- [ ] 🔌 Connected-app integrations
 
-File contents are stored in Neon Object Storage when configured; PostgreSQL stores file metadata and ownership. Local development can still use the server's disk. Share links grant download access to anyone who has the link, so share them carefully.
+**File storage:** File contents are stored in Neon Object Storage when configured. PostgreSQL stores file metadata and ownership information. Local development can use the server's disk.
+
+**Sharing:** Public share links grant download access to anyone who has the link. Share them carefully.
 
 ## 🛠️ Tech Stack
 
-| Layer      | Technology                    |
-| ---------- | ----------------------------- |
-| Frontend   | React                         |
-| Backend    | Node.js, Express.js           |
-| Database   | PostgreSQL (NeonDB)           |
-| Auth       | JWT                           |
+| Layer | Technology |
+|---|---|
+| Frontend | React, Vite |
+| Styling | Tailwind CSS |
+| Backend | Node.js, Express.js |
+| Database | PostgreSQL (NeonDB) |
+| Authentication | JWT |
+| Object Storage | Neon Object Storage (S3-compatible) |
+| Deployment | Vercel |
 
 ## 📂 Project Structure
 
-```
+```text
 openbox/
-├── assets/              # Banner and images
-├── client/              # React frontend (Vite)
-├── server/              # Express backend
+├── assets/                  # Project banner and screenshots
+│   ├── openbox_banner.png
+│   └── openbox_landing.png
+├── client/                  # React frontend (Vite)
+├── server/                  # Express backend
 └── README.md
 ```
 
 ## 🚀 Getting Started
 
+Follow these instructions to run Openbox locally.
+
 ### Prerequisites
+
+Make sure you have the following installed:
 
 - [Node.js](https://nodejs.org/) v18 or higher
 - npm or yarn
 - A [NeonDB](https://neon.tech/) account and project
 
-### Installation
+### 1. Clone the repository
 
-1. **Clone the repository**
+```bash
+git clone https://github.com/rohangosavi26/openbox.git
 
-   ```bash
-   git clone https://github.com/rohangosavi26/openbox.git
-   cd openbox
-   ```
+cd openbox
+```
 
-2. **Install dependencies**
+### 2. Install dependencies
 
-   ```bash
-   # Backend
-   cd server
-   npm install
+Install backend dependencies:
 
-   # Frontend
-   cd ../client
-   npm install
-   ```
+```bash
+cd server
+npm install
+```
 
-3. **Set up environment variables**
+Install frontend dependencies:
 
-   From the repository root, copy the example environment files:
+```bash
+cd ../client
+npm install
+```
 
-   ```bash
-   cp server/.env.example server/.env
-   cp client/.env.example client/.env
-   ```
+### 3. Configure environment variables
 
-   On Windows PowerShell, use `Copy-Item server/.env.example server/.env` and `Copy-Item client/.env.example client/.env`.
+From the repository root, copy the example environment files.
 
-   Then edit each `.env` file. The backend loads `server/.env.local` first, then `server/.env`, regardless of the directory used to start it. Variables already set in the process environment take precedence.
+**Linux / macOS:**
 
-   **`server/.env`**
+```bash
+cp server/.env.example server/.env
+cp client/.env.example client/.env
+```
 
-   ```env
-   PORT=3000
-   DATABASE_URL=postgresql://<user>:<password>@<host>/<dbname>?sslmode=require
-   JWT_SECRET=your_jwt_secret
-   ORIGINS=http://localhost:5173
-   ```
+**Windows PowerShell:**
 
-   `MAX_STORAGE_PER_USER`, `MAX_UPLOAD_BYTES`, and `FILE_STORAGE_DIR` are also available in `server/.env.example`; adjust them as needed.
+```powershell
+Copy-Item server/.env.example server/.env
+Copy-Item client/.env.example client/.env
+```
 
-   **`client/.env`** (optional when using the Vite development proxy)
+Edit the environment files with your configuration.
 
-   ```env
-   VITE_API_URL=http://localhost:3000
-   ```
+**Backend: `server/.env`**
 
-   The Vite development server proxies `/api` requests to `http://localhost:3000` by default. If you use a different backend origin, set `VITE_API_URL` to that origin and restart the client dev server.
+```env
+PORT=3000
 
+DATABASE_URL=postgresql://<user>:<password>@<host>/<dbname>?sslmode=require
 
-4. **Run the app**
+JWT_SECRET=your_jwt_secret
 
-   ```bash
-   # Start backend
-   cd server
-   npm run dev
+ORIGINS=http://localhost:5173
+```
 
-   # Start frontend (in a new terminal)
-   cd client
-   npm run dev
-   ```
+Additional configuration variables are available in `server/.env.example`:
 
-5. Open `http://localhost:5173` in your browser.
+```env
+MAX_STORAGE_PER_USER=
+MAX_UPLOAD_BYTES=
+FILE_STORAGE_DIR=
+```
 
-## 🗄️ Database and file storage
+**Frontend: `client/.env`**
 
-Openbox uses **NeonDB** (serverless PostgreSQL). Copy your connection string from the Neon dashboard into `DATABASE_URL`; the placeholder in `server/.env.example` is not a working connection string. The backend validates this setting and stops with a clear error if it is missing or malformed.
+```env
+VITE_API_URL=http://localhost:3000
+```
 
-PostgreSQL stores file metadata and ownership. Configure Neon Object Storage using the S3-compatible credentials from the Neon dashboard to store file contents. When these settings are absent, local development uses `server/storage/`; Vercel uploads require object storage and will return a clear configuration error otherwise. `MAX_UPLOAD_BYTES` limits each upload, while `MAX_STORAGE_PER_USER` controls each account's storage quota (defaults to 1 GiB).
+This variable is optional when using the Vite development proxy.
 
-## 🚀 Deploying on Vercel
+The backend loads `server/.env.local` first, followed by `server/.env`. Variables already defined in the process environment take precedence.
 
-This repository contains separate `client` and `server` applications. Create two Vercel projects from the same Git repository:
+### 4. Run the application
 
-1. **Backend:** Set the Root Directory to `server` and let Vercel detect the Express app. Add `DATABASE_URL` (prefer Neon’s pooled connection string), a strong `JWT_SECRET`, and `ORIGINS` set to the exact production frontend origin, such as `https://your-app.vercel.app`. Add `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, and `AWS_S3_BUCKET` using the values for your Neon Object Storage bucket.
-2. **Frontend:** Set the Root Directory to `client`, use the Vite preset, and build with `npm run build` to `dist`. In `client/vercel.json`, replace the API rewrite destination with your deployed backend URL. Keep the API rewrite before the SPA fallback so React Router routes load directly.
-3. Leave `VITE_API_URL` unset in the frontend project. The rewrite proxies `/api` through the frontend origin, which lets the browser use the session cookie without relying on cross-site cookies. Redeploy after changing Vercel environment variables.
+Open two terminals.
 
-The bucket must allow browser `POST` uploads and `GET` downloads from the frontend origin in its CORS settings. Uploads go directly from the browser to Neon Object Storage using short-lived signed forms; the backend verifies the uploaded object and records its metadata in PostgreSQL. Never add storage credentials to the frontend project or expose them in `VITE_*` variables.
+**Terminal 1 - Backend**
+
+```bash
+cd server
+npm run dev
+```
+
+**Terminal 2 - Frontend**
+
+```bash
+cd client
+npm run dev
+```
+
+### 5. Open Openbox
+
+Visit:
+
+```text
+http://localhost:5173
+```
+
+You should now be able to access Openbox locally.
+
+## 🗄️ Database and File Storage
+
+Openbox uses **NeonDB**, a serverless PostgreSQL database.
+
+### PostgreSQL
+
+PostgreSQL handles:
+
+- User accounts and authentication data
+- File metadata and ownership
+- Folder hierarchy
+- Storage quotas
+- User settings
+- Support requests
+
+Copy your database connection string from the Neon dashboard into `DATABASE_URL`.
+
+The placeholder connection string in `.env.example` is not a working database connection.
+
+### Neon Object Storage
+
+Openbox uses Neon Object Storage with S3-compatible APIs to store uploaded file contents.
+
+When object storage is configured:
+
+- Files are uploaded directly from the browser.
+- The backend generates short-lived signed upload forms.
+- The backend verifies uploaded objects.
+- File metadata is recorded in PostgreSQL.
+
+When object storage is not configured, local development uses:
+
+```text
+server/storage/
+```
+
+Vercel deployments require object storage and return a configuration error if it is unavailable.
+
+**Storage configuration:**
+
+| Variable | Purpose |
+|---|---|
+| `AWS_ACCESS_KEY_ID` | Object storage access key |
+| `AWS_SECRET_ACCESS_KEY` | Object storage secret |
+| `AWS_ENDPOINT_URL_S3` | S3-compatible endpoint |
+| `AWS_REGION` | Storage region |
+| `AWS_S3_BUCKET` | Storage bucket name |
+
+`MAX_UPLOAD_BYTES` controls the maximum size of an individual upload, while `MAX_STORAGE_PER_USER` controls each user's storage quota.
+
+Never expose storage credentials in frontend environment variables or commit them to GitHub.
+
+## 🚀 Deployment on Vercel
+
+Openbox contains two separate applications: the React frontend and the Express backend.
+
+Both can be deployed using separate Vercel projects connected to the same GitHub repository.
+
+### 1. Backend Deployment
+
+Create a new Vercel project.
+
+Configure:
+
+| Setting | Value |
+|---|---|
+| Repository | `rohangosavi26/openbox` |
+| Root Directory | `server` |
+| Framework | Express |
+ 
+Add the following environment variables:
+
+```env
+DATABASE_URL=your_neon_database_url
+
+JWT_SECRET=your_strong_secret
+
+ORIGINS=https://your-frontend-domain.vercel.app
+
+AWS_ACCESS_KEY_ID=your_access_key
+
+AWS_SECRET_ACCESS_KEY=your_secret_key
+
+AWS_ENDPOINT_URL_S3=your_storage_endpoint
+
+AWS_REGION=your_storage_region
+
+AWS_S3_BUCKET=your_bucket_name
+```
+
+Use the appropriate values from your Neon dashboard.
+
+### 2. Frontend Deployment
+
+Create another Vercel project using the same repository.
+
+Configure:
+
+| Setting | Value |
+|---|---|
+| Repository | `rohangosavi26/openbox` |
+| Root Directory | `client` |
+| Framework | Vite |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+
+Configure the API rewrite in `client/vercel.json` to point to your deployed backend URL.
+
+Make sure the API rewrite takes precedence over the SPA fallback.
+
+Leave `VITE_API_URL` unset when using this same-origin rewrite configuration.
+
+### 3. Object Storage CORS
+
+Configure your Neon Object Storage bucket's CORS settings to allow browser uploads and downloads from your production frontend origin.
+
+Allow the required methods, including:
+
+- `POST` for uploads
+- `GET` for downloads
+
+Uploads use short-lived signed forms generated by the backend.
+
+### 4. Final Deployment
+
+After configuring the environment variables and deployment settings:
+
+1. Deploy the backend.
+2. Deploy the frontend.
+3. Verify the frontend-to-backend API connection.
+4. Test user registration and login.
+5. Test file uploads, downloads, and sharing.
+
+Redeploy after changing Vercel environment variables.
 
 ## 🔌 Core API
 
-Authenticated endpoints use the login cookie:
+Authenticated endpoints use the login cookie.
 
-- `GET /api/drive/folders?parentId=<uuid>` and `POST /api/drive/folders`
-- `GET /api/drive/files?folderId=<uuid>`
-- `POST /api/drive/files/upload-session` and `POST /api/drive/files/complete` for direct object-storage uploads
-- `POST /api/drive/files` (`multipart/form-data`, field `file`) for local development uploads
-- `GET /api/drive/files/:id/download`
-- `DELETE /api/drive/files/:id` (move to trash)
-- `GET /api/drive/files/trash`, `POST /api/drive/files/:id/restore`
-- `DELETE /api/drive/files/:id/permanent`
-- `POST /api/drive/files/:id/share` and `DELETE /api/drive/files/:id/share`
-- `GET /api/drive/search?q=<text>`
-- `GET /api/settings`, `PUT /api/settings/profile`, `PUT /api/settings/notifications`, `POST /api/settings/password`
-- `GET /api/support/requests`, `POST /api/support/requests`, `GET /api/support/status`
+### Authentication
 
-Public share pages use `/s/:token` and can download from `/api/shares/:token/download`.
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Authenticate a user |
+| POST | `/api/auth/logout` | Log out |
+| GET | `/api/auth/me` | Get current user |
+
+### Drive and File Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/drive/folders?parentId=<uuid>` | Get folders |
+| POST | `/api/drive/folders` | Create a folder |
+| GET | `/api/drive/files?folderId=<uuid>` | Get files |
+| POST | `/api/drive/files/upload-session` | Create upload session |
+| POST | `/api/drive/files/complete` | Complete object storage upload |
+| POST | `/api/drive/files` | Upload a file locally |
+| GET | `/api/drive/files/:id/download` | Download a file |
+| DELETE | `/api/drive/files/:id` | Move file to trash |
+| GET | `/api/drive/files/trash` | Get trashed files |
+| POST | `/api/drive/files/:id/restore` | Restore a file |
+| DELETE | `/api/drive/files/:id/permanent` | Permanently delete a file |
+| POST | `/api/drive/files/:id/share` | Generate a public share link |
+| DELETE | `/api/drive/files/:id/share` | Revoke a share link |
+| GET | `/api/drive/search?q=<text>` | Search files and folders |
+
+### Settings
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/settings` | Get user settings |
+| PUT | `/api/settings/profile` | Update profile |
+| PUT | `/api/settings/notifications` | Update notifications |
+| POST | `/api/settings/password` | Change password |
+
+### Support
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/support/requests` | Get support requests |
+| POST | `/api/support/requests` | Create support request |
+| GET | `/api/support/status` | Get support status |
+
+### Public Sharing
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/s/:token` | Public share page |
+| GET | `/api/shares/:token/download` | Download shared file |
 
 ## 📸 Screenshots
 
-_Coming soon, screenshots will be added once the UI is ready._
+More screenshots showcasing the Openbox dashboard and file management interface will be added here.
 
 ## 🗺️ Roadmap
 
-- [ ] Core MVP (auth, upload, download, folders)
-- [ ] 1 GB storage quota per user (free during the initial years)
-- [ ] File previews
-- [ ] Shareable links with expiry
-- [ ] Trash / recovery
+Openbox is under active development. Here are some areas for future improvements:
+
+- [x] User authentication
+- [x] File upload and download
+- [x] Nested folder management
+- [x] File previews
+- [x] Storage quota management
+- [x] Public file sharing
+- [x] Trash and file recovery
+- [x] User profile and notification settings
+- [ ] Paid subscription plans
+- [ ] Connected-app integrations
+- [ ] Advanced file organization
+- [ ] Additional security enhancements
 
 ## 🤝 Contributing
 
-Contributions are welcome! Openbox is under active development, so please open an issue to discuss any big change before you start working on it.
+Contributions are welcome!
 
-1. Fork the repository
-2. Clone your fork and create a feature branch from `main`
-   (`git checkout -b feature/your-feature`)
-3. Make your changes and test them locally
-4. Commit your changes (`git commit -m "Add your feature"`)
-5. Push to your branch (`git push origin feature/your-feature`)
-6. Open a Pull Request describing what you changed and why
+If you would like to contribute to Openbox, follow these steps:
 
-### Guidelines
+1. Fork the repository.
+2. Clone your fork.
 
-- Keep pull requests small and focused on one change.
-- Never commit `.env` files or secrets. Use `.env.local` for new variables.
-- Report bugs or suggest features by opening an issue.
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/openbox.git
+   ```
+
+3. Create a feature branch from `main`.
+
+   ```bash
+   git checkout -b feature/your-feature
+   ```
+
+4. Make your changes and test them locally.
+5. Commit your changes.
+
+   ```bash
+   git commit -m "Add your feature"
+   ```
+
+6. Push your branch.
+
+   ```bash
+   git push origin feature/your-feature
+   ```
+
+7. Open a Pull Request describing your changes.
+
+### Contribution Guidelines
+
+- Keep pull requests small and focused.
+- Follow the existing project structure and coding conventions.
+- Test your changes before submitting a pull request.
+- Never commit `.env` files, credentials, or secrets.
+- Use `.env.local` for local configuration overrides.
+- Report bugs and suggest improvements through GitHub Issues.
 
 ## 📄 License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the **MIT License**.
+
+See the [LICENSE](LICENSE) file for details.
 
 ## 👥 Authors
 
-- **Rohan Gosavi** - [@rohangosavi26](https://github.com/rohangosavi26)
+**Rohan Gosavi**
+
+- GitHub: [@rohangosavi26](https://github.com/rohangosavi26)
+
+---
+
+<p align="center">
+  Built with ❤️ using the PERN Stack.
+</p>
+
+<p align="center">
+  <b>Openbox — Your files. Your space. Your control.</b>
+</p>
