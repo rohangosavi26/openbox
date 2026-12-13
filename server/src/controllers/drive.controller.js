@@ -68,7 +68,11 @@ const removeStoredFile = async (storedName) => {
 
 const sendDownload = async (res, file) => {
     if (isNeonObjectKey(file.s3_key)) {
-        return res.redirect(302, await createNeonDownloadUrl(file.s3_key, file.original_name));
+        const url = await createNeonDownloadUrl(file.s3_key, file.original_name);
+        return res
+            .status(200)
+            .type("application/vnd.openbox.download+json")
+            .send(JSON.stringify({ url }));
     }
 
     if (!uuidPattern.test(file.s3_key || "")) {

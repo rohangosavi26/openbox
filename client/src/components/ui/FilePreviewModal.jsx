@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
-import api from "../../config/api";
-import { downloadFile as downloadStoredFile, formatBytes } from "../../utils/drive";
+import {
+  downloadFile as downloadStoredFile,
+  fetchFileBlob,
+  formatBytes,
+} from "../../utils/drive";
 
 const getPreviewKind = (mimeType = "") => {
   const type = mimeType.toLowerCase();
@@ -30,8 +33,8 @@ const PreviewContent = ({ file, fileEndpoint, previewKind, onDownload }) => {
     let cancelled = false;
     let objectUrl = "";
 
-    api.get(fileEndpoint, { responseType: "blob" })
-      .then(async ({ data }) => {
+    fetchFileBlob(fileEndpoint)
+      .then(async (data) => {
         const blob = new Blob([data], { type: file.mime_type || data.type });
         if (previewKind === "text") {
           const content = await blob.text();
