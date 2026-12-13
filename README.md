@@ -150,6 +150,16 @@ Openbox uses **NeonDB** (serverless PostgreSQL). Copy your connection string fro
 
 File contents are saved to local disk; PostgreSQL stores file metadata and ownership. Ensure the storage directory is writable and persistent. `MAX_UPLOAD_BYTES` limits each upload, while `MAX_STORAGE_PER_USER` controls each account's storage quota (defaults to 1 GiB).
 
+## 🚀 Deploying on Vercel
+
+This repository contains separate `client` and `server` applications. Create two Vercel projects from the same Git repository:
+
+1. **Backend:** Set the Root Directory to `server` and let Vercel detect the Express app. Add `DATABASE_URL` (prefer Neon’s pooled connection string), a strong `JWT_SECRET`, and `ORIGINS` set to the exact production frontend origin, such as `https://your-app.vercel.app`.
+2. **Frontend:** Set the Root Directory to `client`, use the Vite preset, and build with `npm run build` to `dist`. In `client/vercel.json`, replace the API rewrite destination with your deployed backend URL. Keep the API rewrite before the SPA fallback so React Router routes load directly.
+3. Leave `VITE_API_URL` unset in the frontend project. The rewrite proxies `/api` through the frontend origin, which lets the browser use the session cookie without relying on cross-site cookies. Redeploy after changing Vercel environment variables.
+
+Uploads currently use the backend’s local filesystem (`server/storage`). Vercel function storage is not persistent, so move uploads to object storage such as Vercel Blob or S3-compatible storage before relying on file uploads in production.
+
 ## 🔌 Core API
 
 Authenticated endpoints use the login cookie:
